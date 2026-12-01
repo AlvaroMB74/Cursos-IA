@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gemini &amp; NotebookLM (2025 vs 2026) · Guía Docente FREE vs PRO</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Open+Sans:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-dark: #121212;
+            --card-bg: #1E1E1E;
+            --card-elevated: #282828;
+            --text-main: #EAE0C8;
+            --text-dim: #A8A090;
+            --text-bright: #FFFFFF;
+
+            --gold: #D4AF37;
+            --orange: #f97316;
+            --cyan: #06B6D4;
+            --purple: #8B5CF6;
+            --green: #10B981;
+            --retro: #C0392B;
+            --border: #333333;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background-color: var(--bg-dark);
+            background-image:
+                radial-gradient(circle at 10% 10%, rgba(212, 175, 55, 0.07), transparent 35%),
+                radial-gradient(circle at 90% 85%, rgba(6, 182, 212, 0.07), transparent 35%);
+            color: var(--text-main);
+            font-family: 'Open Sans', system-ui, -apple-system, sans-serif;
+            line-height: 1.6;
+            padding: 2.25rem 1.25rem 4rem;
+        }
+
+        .wrap {
+            max-width: 1160px;
+            margin: 0 auto;
+        }
+
+        header {
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .badge-top {
+            display: inline-block;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.76rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--gold);
+            background: rgba(212, 175, 55, 0.12);
+            border: 1px solid rgba(212, 175, 55, 0.35);
+            padding: 0.25rem 0.7rem;
+            border-radius: 999px;
+            margin-bottom: 0.85rem;
+        }
+
+        h1 {
+            font-size: clamp(1.75rem, 3.3vw, 2.55rem);
+            font-weight: 800;
+            color: var(--text-bright);
+            letter-spacing: -0.02em;
+            margin-bottom: 0.5rem;
+        }
+
+        .lead {
+            color: var(--text-dim);
+            max-width: 820px;
+            font-size: 1.02rem;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+            margin-bottom: 1.75rem;
+        }
+
+        .tab-btn {
+            background: var(--card-bg);
+            color: var(--text-dim);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 0.65rem 1.1rem;
+            font-family: inherit;
+            font-size: 0.92rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.18s ease;
+        }
+
+        .tab-btn:hover {
+            color: var(--text-bright);
+            border-color: var(--gold);
+        }
+
+        .tab-btn.active {
+            background: rgba(212, 175, 55, 0.14);
+            color: var(--gold);
+            border-color: var(--gold);
+        }
+
+        .panel { display: none; }
+        .panel.active { display: block; animation: fadeIn 0.25s ease; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h2 {
+            font-size: 1.35rem;
+            color: var(--text-bright);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.55rem;
+        }
+
+        h3 {
+            font-size: 1.08rem;
+            color: var(--text-bright);
+            margin-bottom: 0.45rem;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+            gap: 1.2rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 1.1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 1.35rem;
+        }
+
+        .card--gold { border-top: 3px solid var(--gold); }
+        .card--cyan { border-top: 3px solid var(--cyan); }
+        .card--orange { border-top: 3px solid var(--orange); }
+        .card--purple { border-top: 3px solid var(--purple); }
+        .card--green { border-top: 3px solid var(--green); }
+        .card--retro { border-top: 3px solid var(--retro); }
+
+        .tag {
+            display: inline-block;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 0.18rem 0.55rem;
+            border-radius: 6px;
+            margin-bottom: 0.65rem;
+        }
+
+        .tag--cyan { background: rgba(6, 182, 212, 0.14); color: var(--cyan); }
+        .tag--gold { background: rgba(212, 175, 55, 0.15); color: var(--gold); }
+        .tag--orange { background: rgba(249, 115, 22, 0.15); color: var(--orange); }
+        .tag--retro { background: rgba(192, 57, 43, 0.18); color: #f87171; }
+        .tag--purple { background: rgba(139, 92, 246, 0.16); color: #c4b5fd; }
+        .tag--green { background: rgba(16, 185, 129, 0.15); color: var(--green); }
+
+        ul {
+            padding-left: 1.15rem;
+            color: var(--text-main);
+        }
+
+        li {
+            margin-bottom: 0.45rem;
+            font-size: 0.94rem;
+        }
+
+        li strong { color: var(--text-bright); }
+
+        .muted { color: var(--text-dim); font-size: 0.9rem; }
+
+        /* Comparison table */
+        .table-wrap {
+            overflow-x: auto;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            margin-bottom: 1.5rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.92rem;
+        }
+
+        th, td {
+            padding: 0.9rem 1rem;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+            vertical-align: top;
+        }
+
+        th {
+            background: var(--card-elevated);
+            color: var(--text-bright);
+            font-weight: 700;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        tr:last-child td { border-bottom: none; }
+
+        .callout {
+            background: rgba(192, 57, 43, 0.12);
+            border: 1px solid rgba(248, 113, 113, 0.35);
+            border-left: 4px solid var(--retro);
+            border-radius: 12px;
+            padding: 1.2rem 1.35rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .callout--info {
+            background: rgba(6, 182, 212, 0.1);
+            border-color: rgba(6, 182, 212, 0.35);
+            border-left-color: var(--cyan);
+        }
+
+        .callout--gold {
+            background: rgba(212, 175, 55, 0.1);
+            border-color: rgba(212, 175, 55, 0.35);
+            border-left-color: var(--gold);
+        }
+
+        .stage-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .stage-btn {
+            background: var(--card-elevated);
+            color: var(--text-dim);
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            padding: 0.45rem 1rem;
+            font-family: inherit;
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .stage-btn.active {
+            background: var(--cyan);
+            color: #0b1316;
+            border-color: var(--cyan);
+        }
+
+        .stage-view { display: none; }
+        .stage-view.active { display: block; animation: fadeIn 0.2s ease; }
+
+        .idea-num {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            color: var(--gold);
+            margin-bottom: 0.3rem;
+        }
+
+        footer {
+            margin-top: 2.5rem;
+            padding-top: 1.25rem;
+            border-top: 1px solid var(--border);
+            color: var(--text-dim);
+            font-size: 0.82rem;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+<div class="wrap">
+    <header>
+        <span class="badge-top">Referencia Docente · Noviembre 2026</span>
+        <h1>Gemini &amp; NotebookLM: Del 2025 al 2026 (FREE vs PRO)</h1>
+        <p class="lead">
+            Mapa comparativo de la nueva forma de trabajar en el ecosistema Google (<strong>Gemini 3.8 Flash</strong> y <strong>Gemini 4 Hydrogen / Argon / Carbon</strong> + <strong>NotebookLM</strong>), qué cambia respecto a 2025 y qué pueden o no hacer los usuarios gratuitos al crear materiales para Infantil, Primaria y Secundaria.
+        </p>
+    </header>
+
+    <nav class="tabs" aria-label="Secciones principales">
+        <button class="tab-btn active" data-tab="salto">1. Qué cambia (2025 → 2026)</button>
+        <button class="tab-btn" data-tab="free-pro">2. FREE vs PRO (y límites FREE)</button>
+        <button class="tab-btn" data-tab="etapas">3. Por Etapas (Infantil · Primaria · Sec.)</button>
+        <button class="tab-btn" data-tab="ideas">4. Ideas para la Presentación</button>
+    </nav>
+
+    <!-- PANEL 1: 2025 vs 2026 -->
+    <section id="tab-salto" class="panel active">
+        <h2>🔄 Cómo ha cambiado la forma de trabajar (2025 → 2026)</h2>
+        <div class="grid-2">
+            <div class="card card--retro">
+                <span class="tag tag--retro">Modelo de trabajo 2025</span>
+                <h3>Del "Chat de Pregunta–Respuesta"</h3>
+                <ul>
+                    <li><strong>Interacción lineal:</strong> Copiar y pegar texto desde una ventana de chat hacia Word/Docs o Moodle.</li>
+                    <li><strong>Contexto frágil:</strong> Documentos largos partidos en trozos; el modelo perdía el hilo entre capítulos.</li>
+                    <li><strong>NotebookLM inicial:</strong> Centrado sobre todo en resumir PDFs subidos a mano y generar el primer podcast de audio.</li>
+                    <li><strong>Prompting manual:</strong> Repetir instrucciones de etapa, curso, DUA o rúbrica en cada nueva conversación.</li>
+                </ul>
+            </div>
+
+            <div class="card card--green">
+                <span class="tag tag--green">Modelo de trabajo 2026</span>
+                <h3>Al "Entorno de Producción + Cuaderno con Fuentes"</h3>
+                <ul>
+                    <li><strong>Canvas integrado:</strong> Edición lado a lado de textos, unidades didácticas y código HTML/SVG ejecutable al instante (sin salir de Gemini).</li>
+                    <li><strong>Deep Research agéntico:</strong> El modelo navega decenas/cientos de fuentes web, contrasta y entrega informes estructurados.</li>
+                    <li><strong>Gems / Skills reutilizables:</strong> Asistentes configurados una vez (ej. *"Adaptador DUA 2º ESO"*) que aplican siempre el mismo método.</li>
+                    <li><strong>NotebookLM Studio completo:</strong> Ya no solo resume: genera <em>Audio Overviews, Video Overviews, Slide Decks, Infografías, Flashcards y Cuestionarios</em> con progreso guardado e integración de libros abiertos (OpenStax).</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="callout callout--info">
+            <strong>Idea clave para docentes:</strong> En 2026 ya no se compite por "quién redacta mejor un párrafo suelto", sino por combinar <strong>NotebookLM</strong> (fuentes curriculares fiables y cero alucinaciones fuera del temario) con <strong>Gemini Canvas</strong> (construcción de materiales interactivos, fichas y micro-apps).
+        </div>
+    </section>
+
+    <!-- PANEL 2: FREE vs PRO -->
+    <section id="tab-free-pro" class="panel">
+        <h2>⚖️ Usuarios FREE (Gemini 3.8 Flash / Auto) vs PRO (Gemini 4)</h2>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Dimensión</th>
+                        <th>Usuario FREE (Estándar)</th>
+                        <th>Usuario PRO (Google AI Pro · Gemini 4)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Motor / Modelos</strong></td>
+                        <td>Enrutado automático entre modelos ligeros (Flash-Lite) y <strong>Gemini 3.8 Flash</strong> según carga y complejidad.</td>
+                        <td>Acceso prioritario a la familia <strong>Gemini 4</strong> (<em>Hydrogen</em> rápido agéntico y <em>Argon/Carbon</em> de razonamiento profundo).</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Ventana de contexto</strong></td>
+                        <td>Memoria de contexto reducida; en sesiones largas con varios PDFs empieza a truncar o perder detalles.</td>
+                        <td>Hasta <strong>1 millón de tokens</strong> (~1.500 páginas): cabe el currículo oficial completo, programaciones y apuntes a la vez.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Canvas (texto y código)</strong></td>
+                        <td>Disponible para editar textos y micro-apps sencillas, pero sujeto a límites de cómputo si se iteran cambios complejos.</td>
+                        <td>Razonamiento profundo sobre archivos grandes o código multi-pantalla en Canvas sin cortes ni pérdida de coherencia.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Deep Research</strong></td>
+                        <td>Muy restringido: cuota de cómputo mínima, se agota rápido y puede quedar bloqueado en horas punta.</td>
+                        <td>Alta capacidad y prioridad para investigaciones profundas multi-fuente sin interrupciones a mitad de tarea.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Gems / Skills</strong></td>
+                        <td>Permite crear Gems básicos con instrucciones fijas, ejecutados sobre modelos ligeros.</td>
+                        <td>Ejecución con modelos Pro + conexión directa a <strong>Drive, Docs, Gmail</strong> y archivos de referencia amplios.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>NotebookLM (Cuadernos)</strong></td>
+                        <td>Hasta <strong>100 cuadernos</strong>, <strong>50 fuentes/cuaderno</strong> (hasta 500k palabras o 200 MB/fuente). Studio completo pero con cuota base.</td>
+                        <td>Hasta <strong>500 cuadernos</strong>, <strong>300 fuentes/cuaderno</strong> y cuota de generación/cómputo aprox. <strong>4x superior</strong>.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Google Workspace</strong></td>
+                        <td>Uso en web/app independiente (copiar y pegar hacia Docs/Slides/Gmail).</td>
+                        <td>Panel lateral nativo dentro de <strong>Gmail, Docs, Sheets y Drive</strong> + 2 TB de almacenamiento.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="callout">
+            <h3>🚫 Qué NO pueden hacer (o dónde chocan) los usuarios FREE</h3>
+            <ul>
+                <li><strong>No pueden trabajar con macro-contextos:</strong> Si intentan cruzar a la vez un decreto curricular completo, tres libros de texto y la programación anual, el modo Free se queda corto de contexto o simplifica en exceso.</li>
+                <li><strong>No pueden depender de Deep Research intensivo:</strong> Tras 1 o 2 consultas exigentes, la cuota de cómputo se agota o entra en <em>throttling</em> (limitación en horas punta).</li>
+                <li><strong>No tienen Gems conectados en vivo a Drive/Workspace:</strong> Un Gem gratuito no lee ni actualiza documentos vivos de Google Docs o correos desde el panel lateral de Workspace.</li>
+                <li><strong>En NotebookLM chocan con el techo de fuentes y regeneraciones:</strong> Con 50 fuentes por cuaderno y cuota estándar, si un docente quiere meter toda una biblioteca de aula o regenerar muchos audios/vídeos/diapositivas seguidos en una tarde, alcanza el límite temporal antes.</li>
+            </ul>
+        </div>
+
+        <div class="callout callout--gold">
+            <strong>Matiz importante para centros educativos:</strong> Si el centro tiene licencia <strong>Google Workspace for Education Plus</strong> o el complemento <strong>Teaching &amp; Learning</strong>, el profesorado recibe automáticamente mejoras equivalentes al nivel <strong>Plus</strong> en NotebookLM (más fuentes, más cuota multimedia e informes de actividad vía Google Classroom) sin pagar una suscripción personal Pro.
+        </div>
+    </section>
+
+    <!-- PANEL 3: ETAPAS EDUCATIVAS -->
+    <section id="tab-etapas" class="panel">
+        <h2>🎓 Creación de Materiales por Etapa: Qué usar y con qué cuenta</h2>
+
+        <div class="stage-pills">
+            <button class="stage-btn active" data-stage="infantil">Infantil (3–6 años)</button>
+            <button class="stage-btn" data-stage="primaria">Primaria (6–12 años)</button>
+            <button class="stage-btn" data-stage="secundaria">Secundaria / Bach. (12–18 años)</button>
+        </div>
+
+        <div id="stage-infantil" class="stage-view active">
+            <div class="grid-3">
+                <div class="card card--green">
+                    <span class="tag tag--green">Suficiente con FREE</span>
+                    <h3>Cuentos, rutinas y canciones</h3>
+                    <p class="muted">Con Gemini 3.8 Flash basta para generar historias breves por centros de interés, letras de canciones para asamblea, pictogramas textuales y cartas circulares a familias.</p>
+                </div>
+                <div class="card card--cyan">
+                    <span class="tag tag--cyan">NotebookLM en Infantil</span>
+                    <h3>Guías para familias y equipo de ciclo</h3>
+                    <p class="muted">Subir las orientaciones del proyecto de aula o normativa de centro y generar un <strong>Audio Overview</strong> breve para familias o una guía rápida de actividades manipulativas sin inventar datos.</p>
+                </div>
+                <div class="card card--gold">
+                    <span class="tag tag--gold">Cuándo aporta PRO</span>
+                    <h3>Consistencia de proyecto anual</h3>
+                    <p class="muted">Mantener un Gem conectado a la carpeta de Drive del ciclo para adaptar cada semana propuestas por rincones manteniendo el mismo personaje guía y formato.</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="stage-primaria" class="stage-view">
+            <div class="grid-3">
+                <div class="card card--green">
+                    <span class="tag tag--green">Suficiente con FREE</span>
+                    <h3>Lecturas graduadas y fichas DUA</h3>
+                    <p class="muted">Adaptar un mismo texto a 3 niveles de lectura, crear baterías de comprensión lectora y generar mini-juegos de repaso (tablas, ortografía) en Canvas HTML/SVG.</p>
+                </div>
+                <div class="card card--cyan">
+                    <span class="tag tag--cyan">NotebookLM en Primaria</span>
+                    <h3>Estudio guiado y Flashcards</h3>
+                    <p class="muted">Cargar el tema de Ciencias o Sociales en un cuaderno y generar <strong>Flashcards, Quizzes y una presentación base (Slide Deck)</strong> para proyectar en clase fiel al libro del alumno.</p>
+                </div>
+                <div class="card card--gold">
+                    <span class="tag tag--gold">Cuándo aporta PRO</span>
+                    <h3>Situaciones de Aprendizaje completas</h3>
+                    <p class="muted">Cruzar en una sola ventana el decreto autonómico, las rúbricas del centro y el calendario trimestral (1M tokens) para diseñar una Situación de Aprendizaje coherente de principio a fin.</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="stage-secundaria" class="stage-view">
+            <div class="grid-3">
+                <div class="card card--green">
+                    <span class="tag tag--green">Con FREE (con límites)</span>
+                    <h3>Micro-apps sueltas y ejercicios</h3>
+                    <p class="muted">Crear simuladores sencillos (ecuaciones, líneas de tiempo, química básica) en Canvas y exportar HTML único para incrustar en Moodle.</p>
+                </div>
+                <div class="card card--cyan">
+                    <span class="tag tag--cyan">NotebookLM en Secundaria</span>
+                    <h3>Repositorios de departamento y OpenStax</h3>
+                    <p class="muted">Usar fuentes abiertas (OpenStax) + apuntes propios + exámenes previos para generar bancos de preguntas, infografías de repaso y podcasts de síntesis para alumnado.</p>
+                </div>
+                <div class="card card--gold">
+                    <span class="tag tag--gold">PRO casi imprescindible</span>
+                    <h3>Código complejo, Deep Research y Workspace</h3>
+                    <p class="muted">Depurar micro-apps interactivas complejas en Canvas, investigar avances recientes con Deep Research sin cortes y trabajar directamente dentro de Docs/Sheets con Drive.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="callout" style="margin-top: 0.5rem;">
+            <h3>🔐 Aviso crítico K-12 (Infantil, Primaria y Secundaria)</h3>
+            <p class="muted" style="color: var(--text-main);">
+                En cuentas escolares gestionadas de Google Workspace (K-12), <strong>NotebookLM / Gemini Notebook y Gemini para alumnado vienen desactivados por defecto</strong>. El profesorado puede usarlos para preparar sus materiales, pero antes de pedir al alumnado que abra un cuaderno compartido conviene confirmar con la coordinación TIC / administración del dominio si está habilitado.
+            </p>
+        </div>
+    </section>
+
+    <!-- PANEL 4: IDEAS PARA LA PRESENTACIÓN -->
+    <section id="tab-ideas" class="panel">
+        <h2>💡 Ideas prácticas para tu presentación docente</h2>
+        <div class="grid-2">
+            <div class="card card--gold">
+                <div class="idea-num">IDEA 01 · DEMO EN VIVO</div>
+                <h3>El mismo tema en 3 pantallas (2025 vs 2026)</h3>
+                <p class="muted">Muestra en directo cómo un mismo objetivo (ej. <em>"El ciclo del agua en 4º de Primaria"</em> o <em>"Leyes de Newton en 2º ESO"</em>) pasa de un texto plano en chat a una <strong>simulación interactiva en Canvas</strong> y a un <strong>cuaderno con Audio + Quiz en NotebookLM</strong>.</p>
+            </div>
+            <div class="card card--cyan">
+                <div class="idea-num">IDEA 02 · REGLA PRÁCTICA PARA EL CLAUSTRO</div>
+                <h3>Semáforo "FREE vs PRO" sin frustraciones</h3>
+                <p class="muted">Explica al profesorado que <strong>no necesitan pagar Pro para empezar</strong>: el 80% de las tareas diarias de Infantil/Primaria salen con Free (3.8 Flash) + NotebookLM gratuito (100 cuadernos). Reserva Pro para programaciones enteras, Deep Research frecuente o código complejo.</p>
+            </div>
+            <div class="card card--purple">
+                <div class="idea-num">IDEA 03 · CERO ALUCINACIONES</div>
+                <h3>NotebookLM como "escudo curricular"</h3>
+                <p class="muted">Destaca la diferencia clave frente al chat abierto: en NotebookLM la IA responde <strong>anclada a tus PDFs y decretos</strong> con citas exactas. Ideal para evitar errores de contenido en Primaria y Secundaria.</p>
+            </div>
+            <div class="card card--orange">
+                <div class="idea-num">IDEA 04 · PUENTE CON MOODLE</div>
+                <h3>Canvas → HTML único → Moodle</h3>
+                <p class="muted">Conecta directamente esta comparativa con tu bloque de <em>Micro-Apps</em>: lo que Gemini 3.8 Flash o Gemini 4 generan en Canvas como archivo HTML único se sube o incrusta en Moodle en 30 segundos, sin depender de cuentas del alumnado.</p>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        Material de apoyo para el proyecto <strong>Cursos-IA (2026–2027)</strong> · Basado en capacidades vigentes a noviembre de 2026.
+    </footer>
+</div>
+
+<script>
+    // Navegación por pestañas principales
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+            btn.classList.add('active');
+            document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+        });
+    });
+
+    // Selector de etapa educativa
+    document.querySelectorAll('.stage-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.stage-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.stage-view').forEach(v => v.classList.remove('active'));
+            btn.classList.add('active');
+            document.getElementById('stage-' + btn.dataset.stage).classList.add('active');
+        });
+    });
+</script>
+</body>
+</html>
